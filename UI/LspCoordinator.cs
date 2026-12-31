@@ -719,8 +719,8 @@ internal class LspCoordinator : IAsyncDisposable
     public void DismissTooltipPortal() => _portalManager.DismissTooltipPortal();
     public void DismissLocationPortal() => _portalManager.DismissLocationPortal();
 
-    public void ShowCommandPalettePortal(CommandRegistry registry) =>
-        _portalManager.ShowCommandPalettePortal(registry);
+    /// <summary>Closes completion, tooltip and location list.</summary>
+    public void DismissPortals() => _portalManager.DismissAll();
 
     public bool ProcessPreviewKey(KeyPressedEventArgs e) =>
         _portalManager.ProcessPreviewKey(e);

@@ -36,23 +36,4 @@ public class CommandRegistry
     /// </summary>
     public IdeCommand? FindByKey(ConsoleKey key, ConsoleModifiers modifiers) =>
         _keyMap.TryGetValue((key, modifiers), out var cmd) ? cmd : null;
-
-    public List<IdeCommand> Search(string query)
-    {
-        var filtered = string.IsNullOrWhiteSpace(query)
-            ? _commands.ToList()
-            : _commands.Where(c =>
-                c.Label.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                c.Category.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                (c.Keybinding != null &&
-                 c.Keybinding.Contains(query, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
-
-        return filtered
-            .OrderByDescending(c =>
-                !string.IsNullOrWhiteSpace(query) &&
-                c.Label.StartsWith(query, StringComparison.OrdinalIgnoreCase) ? 1 : 0)
-            .ThenByDescending(c => c.Priority)
-            .ToList();
-    }
 }

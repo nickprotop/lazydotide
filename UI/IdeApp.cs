@@ -79,6 +79,7 @@ public class IdeApp : IDisposable
 
     // Command registry
     private readonly CommandRegistry _commandRegistry = new();
+    private CommandPalette? _commandPalette;
 
     // Side panel (symbols browser)
     private SidePanel? _sidePanel;
@@ -1324,7 +1325,22 @@ public class IdeApp : IDisposable
         }
     }
 
-    private void ShowCommandPalette() => _lspCoord?.ShowCommandPalettePortal(_commandRegistry);
+    /// <summary>Opens the palette with every command above all windows, or closes it. It remembers what was run last.</summary>
+    private void ShowCommandPalette()
+    {
+        _commandPalette ??= Controls.CommandPalette()
+            .WithItems(() => _commandRegistry.All.Select(command => new PaletteItem(command.Label, command.Execute)
+            {
+                Id       = command.Id,
+                Category = command.Category,
+                Shortcut = command.Keybinding,
+                Icon     = string.IsNullOrWhiteSpace(command.Icon) ? null : command.Icon,
+                Priority = command.Priority
+            }))
+            .Build();
+        _lspCoord?.DismissPortals();
+        _commandPalette.Toggle(_ws);
+    }
 
     private void CaptureWorkspaceState()
     {

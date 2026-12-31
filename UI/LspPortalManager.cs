@@ -7,7 +7,7 @@ using SharpConsoleUI.Parsing;
 namespace DotNetIDE;
 
 /// <summary>
-/// Manages LSP portal overlays: completion, tooltip, location list, command palette.
+/// Manages LSP portal overlays: completion, tooltip, location list.
 /// Handles portal creation, dismissal, and preview key processing for portal navigation.
 /// </summary>
 internal class LspPortalManager
@@ -28,10 +28,6 @@ internal class LspPortalManager
     private LayoutNode? _tooltipPortalNode;
     private LspLocationListPortalContent? _locationPortal;
     private LayoutNode? _locationPortalNode;
-
-    // Command palette portal
-    private CommandPalettePortal? _commandPalettePortal;
-    private LayoutNode? _commandPalettePortalNode;
 
     // Completion filter tracking
     private int _completionTriggerColumn;
@@ -230,51 +226,14 @@ internal class LspPortalManager
         }
     }
 
-    public void DismissCommandPalette()
-    {
-        if (_commandPalettePortalNode == null || _mainWindow == null) return;
-
-        _mainWindow.RemovePortal(_editorManager.TabControl, _commandPalettePortalNode);
-        _commandPalettePortalNode = null;
-        _commandPalettePortal = null;
-    }
-
     public void DismissAll()
     {
-        DismissCommandPalette();
         DismissCompletionPortal();
         DismissTooltipPortal();
         DismissLocationPortal();
     }
 
     // ── Show helpers ──────────────────────────────────────────────────
-
-    public void ShowCommandPalettePortal(CommandRegistry registry)
-    {
-        if (_mainWindow == null) return;
-
-        if (_commandPalettePortal != null)
-        {
-            DismissCommandPalette();
-            return;
-        }
-
-        var portal = new CommandPalettePortal(registry,
-            _mainWindow.Width, _mainWindow.Height);
-        portal.Container = _mainWindow;
-        _commandPalettePortal = portal;
-        _commandPalettePortalNode = _mainWindow.CreatePortal(_editorManager.TabControl, portal);
-
-        portal.CommandSelected += (_, cmd) =>
-        {
-            DismissCommandPalette();
-            if (cmd != null) cmd.Execute();
-            var editor = _editorManager.CurrentEditor;
-            if (editor != null) _mainWindow?.FocusControl(editor);
-        };
-
-        portal.DismissRequested += (_, _) => DismissCommandPalette();
-    }
 
     /// <summary>
     /// Shows the tooltip portal.
@@ -373,16 +332,6 @@ internal class LspPortalManager
 
             if (!isModifierOnly && !isArrowKey && !isCtrlCombo && !keep)
                 DismissTooltipPortal();
-        }
-
-        // Command palette portal
-        if (_commandPalettePortal != null)
-        {
-            if (_commandPalettePortal.ProcessKey(e.KeyInfo))
-            {
-                e.Handled = true;
-                return true;
-            }
         }
 
         // Escape: dismiss portals (only consume ESC if a portal was actually open)
